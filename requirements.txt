@@ -4,3 +4,4 @@ pandas
 faiss-cpu
 groq
 streamlit
+python-dotenv
