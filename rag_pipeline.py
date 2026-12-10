@@ -10,6 +10,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 import faiss
+import streamlit as st
 from dotenv import load_dotenv
 from groq import APIError, Groq
 from sentence_transformers import SentenceTransformer
@@ -24,6 +25,28 @@ DEFAULT_MIN_SIMILARITY = 0.30
 @lru_cache(maxsize=1)
 def _get_embedding_model():
     return SentenceTransformer("sentence-transformers/all-MiniLM-L6-v2")
+
+
+def _get_groq_api_key():
+    api_key = os.getenv("GROQ_API_KEY")
+    if isinstance(api_key, str) and api_key.strip():
+        return api_key.strip()
+
+    try:
+        api_key = st.secrets["GROQ_API_KEY"]
+    except (KeyError, FileNotFoundError):
+        api_key = None
+    except RuntimeError as error:
+        if str(error) != "Could not determine home directory.":
+            raise
+        api_key = None
+
+    if isinstance(api_key, str) and api_key.strip():
+        return api_key.strip()
+
+    raise ValueError(
+        "GROQ_API_KEY is required. Set it in the environment or Streamlit secrets."
+    )
 
 
 def load_dataset(file_path):
@@ -230,9 +253,7 @@ def generate_answer(query, retrieved_documents, min_similarity=DEFAULT_MIN_SIMIL
     if similarity_scores and max(similarity_scores) < min_similarity:
         return "I could not find this information in the provided dataset."
 
-    api_key = os.getenv("GROQ_API_KEY")
-    if not api_key or not api_key.strip():
-        raise ValueError("GROQ_API_KEY environment variable is required.")
+    api_key = _get_groq_api_key()
 
     model = os.getenv("GROQ_MODEL", _DEFAULT_GROQ_MODEL).strip()
     if not model:
@@ -260,7 +281,7 @@ def generate_answer(query, retrieved_documents, min_similarity=DEFAULT_MIN_SIMIL
         f"Question: {query.strip()}"
     )
 
-    client = Groq(api_key=api_key.strip())
+    client = Groq(api_key=api_key)
     try:
         completion = client.chat.completions.create(
             model=model,
