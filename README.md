@@ -141,3 +141,14 @@ The original dataset includes questions about admissions, fees, examinations, st
 > I could not find this information in the provided dataset.
 
 The threshold is a retrieval heuristic, and the model's source labels do not independently prove factual entailment.
+
+## Screenshots
+
+### 1. Chatbot Interface
+![Chatbot Interface](screenshots/01_chatbot.png)
+
+### 2. CSV Dataset Upload
+![CSV Upload](screenshots/02_csv_upload.png)
+
+### 3. Source Citations
+![Source Citations](screenshots/03_source_citations.png)
